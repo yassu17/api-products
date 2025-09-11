@@ -1,22 +1,16 @@
-# Image de base officielle Python
-FROM python:3.11-slim
+# Dockerfile (à mettre dans api-clients, api-orders, api-products)
+FROM python:3.12-slim
 
-# Variables d'environnement
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
-# Dossier de travail
 WORKDIR /app
 
-# Copie des fichiers
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
 COPY . .
-
-# Installation des dépendances
-RUN pip install --upgrade pip
-RUN pip install -r requirements.txt
-
-# Port exposé
 EXPOSE 8000
 
-# Commande de lancement
+# L’app écoute sur 8000 dans le conteneur, on fera le mapping côté compose
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
